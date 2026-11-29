@@ -27,6 +27,25 @@ around with more effort:
 So the question was never "server or no server". It was **whose** server. The
 answer here is: yours, if you want it to be.
 
+## Publish a game site with ROMarr
+
+1. Install [ROMarr](https://romarr.app/) on your private network. For a local library, choose Lite and select the ROM folder. Connect ROM Hub sources or a request service if you use them.
+2. For owner-only acquisition requests and progress in Yarr.It, set `ROMARR_URL` to ROMarr's private address in the Yarr.It search service. Set `ROMARR_API_KEY_FILE` to an owner-readable key file, or use the existing `ROMARR_API_KEY` server setting. Keep the private ROMarr port off the public proxy and enable Yarr.It owner authentication.
+3. Serve `games.html` and `published-games.js` from the Yarr.It web root over HTTPS. Create `published-games.json` alongside them with the titles and public links you choose to share. Use a player link for Play or stream and a file link for Download. The JSON file is public. Keep private hosts, keys, and private library paths out of it.
+
+```json
+[
+  {
+    "title": "My homebrew game",
+    "platform": "NES",
+    "play": "/play-homebrew/",
+    "download": "/downloads/homebrew.nes"
+  }
+]
+```
+
+Use relative links for public resources on your site or HTTPS URLs for public resources hosted elsewhere. Omit either action when unavailable. Publish games and streams you have permission to share. The page reads only this list, so private library changes do not publish anything. The owner-only ROMarr connector handles requests separately from the public catalog.
+
 ## Prowlarr is required, and it is not part of this
 
 Yarr.It does not scrape tracker sites. It asks **Prowlarr**, which is the piece
