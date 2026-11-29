@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Games · Yarr.It</title>
+  <style>
+    :root { color-scheme: dark; background: #0b0d11; color: #eef1f5; font: 1rem/1.55 system-ui, sans-serif; }
+    body { margin: 0; }
+    main { width: min(56rem, 100% - 2.5rem); margin: 3rem auto; }
+    h1 { font-size: clamp(2rem, 7vw, 4rem); line-height: 1; margin: 1rem 0; }
+    h2 { margin: 0; font-size: 1.2rem; }
+    p { color: #b4becb; }
+    a { color: #75e4cf; text-underline-offset: .2em; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); padding: 0; gap: 1rem; list-style: none; }
+    li { border: 1px solid #3a4350; border-radius: .75rem; padding: 1rem; }
+    li p { margin: .25rem 0 .75rem; }
+    li a { display: inline-block; padding: .25rem .65rem .25rem 0; }
+    footer { margin: 2.5rem 0; border-top: 1px solid #3a4350; padding-top: 1.25rem; }
+  </style>
+  <script type="module" src="published-games.js"></script>
+</head>
+<body>
+  <main>
+    <a href="./">Yarr.It</a>
+    <h1>Games</h1>
+    <p id="games-status" role="status">Loading published games…</p>
+    <ul id="published-games" aria-label="Published games"></ul>
+    <noscript><p>Enable JavaScript to see the published catalog.</p></noscript>
+    <footer>
+      <h2>Set up your own Vimm’s Lair–style game site</h2>
+      <p>Use Yarr.It to publish games you can share. Connect ROMarr privately for game requests, and add Radarr, Sonarr, or other supported services for your media.</p>
+      <a href="https://github.com/BlizzHacker/yarr-it/blob/feat/universal-source-layer/stream/SELFHOSTING.md#install-it-linux-or-macos">Install Yarr.It</a>
+      · <a href="https://romarr.app/">Get ROMarr</a>
+    </footer>
+  </main>
+</body>
+</html>

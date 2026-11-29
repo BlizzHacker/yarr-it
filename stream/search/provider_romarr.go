@@ -25,6 +25,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -140,14 +141,16 @@ type romarrClient struct {
 }
 
 func newRomarrClient(cfg romarrConfig) *romarrClient {
-	hc := cfg.HTTPClient
-	if hc == nil {
-		hc = &http.Client{Timeout: romarrDefaultTimeout}
+	hc := http.Client{Timeout: romarrDefaultTimeout}
+	if cfg.HTTPClient != nil {
+		hc = *cfg.HTTPClient
 	}
+	// The API key is in a custom header. Do not forward it to a redirect target.
+	hc.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	return &romarrClient{
 		baseURL: strings.TrimRight(cfg.BaseURL, "/"),
 		apiKey:  cfg.APIKey,
-		hc:      hc,
+		hc:      &hc,
 	}
 }
 
@@ -667,16 +670,46 @@ func parseRomarrReleaseID(canonicalID string) (string, bool) {
 //
 // ROMM_USER / ROMM_PASS are accepted as aliases for the RomM credential, so an
 // operator who already set them for another tool does not have to rename them.
+func romarrAPIKey() (string, error) {
+	filename := strings.TrimSpace(os.Getenv("ROMARR_API_KEY_FILE"))
+	if filename == "" {
+		return strings.TrimSpace(os.Getenv("ROMARR_API_KEY")), nil
+	}
+	info, err := os.Stat(filename)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > 4096 {
+		return "", fmt.Errorf("ROMarr API key file must be a readable regular file no larger than 4096 bytes")
+	}
+	file, err := os.Open(filename)
+	if err != nil {
+		return "", fmt.Errorf("could not open ROMarr API key file")
+	}
+	defer file.Close()
+	key, err := io.ReadAll(io.LimitReader(file, 4097))
+	if err != nil || len(key) > 4096 || strings.TrimSpace(string(key)) == "" {
+		return "", fmt.Errorf("could not read a valid ROMarr API key from the file")
+	}
+	return strings.TrimSpace(string(key)), nil
+}
+
 func gameProvidersFromEnv() []Provider {
 	var out []Provider
 
-	if u := os.Getenv("ROMARR_URL"); u != "" {
-		out = append(out, newRomarrProvider(romarrConfig{
-			ID:      "romarr",
-			Name:    "Romarr",
-			BaseURL: u,
-			APIKey:  os.Getenv("ROMARR_API_KEY"),
-		}))
+	if target := strings.TrimSpace(os.Getenv("ROMARR_URL")); target != "" {
+		parsed, err := url.Parse(target)
+		switch {
+		case err != nil || parsed.Hostname() == "" || (parsed.Scheme != "https" && parsed.Scheme != "http") ||
+			parsed.User != nil || parsed.RawQuery != "" || parsed.ForceQuery || parsed.Fragment != "":
+			log.Print("ROMarr provider requires an HTTP or HTTPS base URL without credentials, query, or fragment")
+		default:
+			key, err := romarrAPIKey()
+			if err != nil {
+				log.Print(err)
+			} else {
+				out = append(out, newRomarrProvider(romarrConfig{
+					ID: "romarr", Name: "ROMarr", BaseURL: target, APIKey: key,
+				}))
+			}
+		}
 	}
 
 	if u := os.Getenv("ROMM_URL"); u != "" {

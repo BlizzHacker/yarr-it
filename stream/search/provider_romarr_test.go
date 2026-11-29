@@ -472,3 +472,45 @@ func TestLiveGameProviders(t *testing.T) {
 		}
 	}
 }
+
+func TestRomarrDoesNotForwardKeyOnRedirect(t *testing.T) {
+	destinationCalls := 0
+	destination := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		destinationCalls++
+	}))
+	defer destination.Close()
+	configured := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got := r.Header.Get("X-Api-Key"); got != "fixture-key" {
+			t.Errorf("the configured origin did not receive the key")
+		}
+		http.Redirect(w, r, destination.URL, http.StatusFound)
+	}))
+	defer configured.Close()
+	client := newRomarrClient(romarrConfig{BaseURL: configured.URL, APIKey: "fixture-key"})
+	status, ok := gameHTTPStatus(client.get(context.Background(), "/redirect", nil, nil))
+	if !ok || status != http.StatusFound || destinationCalls != 0 {
+		t.Fatalf("redirect resulted in HTTP %d, destination calls %d", status, destinationCalls)
+	}
+}
+
+func TestRomarrAPIKeyFileIsServerOnly(t *testing.T) {
+	t.Setenv("ROMM_URL", "")
+	t.Setenv("ROMARR_URL", "http://127.0.0.1:7878")
+	t.Setenv("ROMARR_API_KEY", "fallback")
+	filename := t.TempDir() + "/api-key"
+	t.Setenv("ROMARR_API_KEY_FILE", filename)
+	if providers := gameProvidersFromEnv(); len(providers) != 0 {
+		t.Fatal("a missing configured key file must prevent registration")
+	}
+	if err := os.WriteFile(filename, []byte("fixture-file-key\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	providers := gameProvidersFromEnv()
+	if len(providers) != 1 || providers[0].(*romarrProvider).c.apiKey != "fixture-file-key" {
+		t.Fatal("expected one ROMarr provider using the configured key file")
+	}
+	t.Setenv("ROMARR_URL", "https://user:credential@example.invalid/")
+	if len(gameProvidersFromEnv()) != 0 {
+		t.Fatal("an embedded credential must prevent registration")
+	}
+}
