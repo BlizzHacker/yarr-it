@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>NES test ROM · Yarr.It</title>
+<style>
+  :root { color-scheme: dark; background: #0b0d11; color: #eef1f5; font: 1rem/1.55 system-ui, sans-serif; }
+  main { width: min(44rem, 100% - 2rem); margin: 2rem auto; }
+  a { color: #75e4cf; text-underline-offset: .2em; }
+  #nes-demo { width: 100%; aspect-ratio: 4 / 3; background: #151921; }
+  #start { padding: .55rem .9rem; font: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <a href="games.html">Back to published games</a>
+  <h1>NES CPU test ROM</h1>
+  <p>This browser demo runs the NES emulator test ROM by kevtris. <a href="roms/nestest.nes" download>Download the ROM</a></p>
+  <button id="start" type="button">Start emulator</button>
+  <p id="demo-status" role="status"></p>
+  <div id="nes-demo" aria-label="NES emulator"></div>
+</main>
+<script>
+  const start = document.querySelector('#start');
+  const status = document.querySelector('#demo-status');
+  start.addEventListener('click', () => {
+    start.disabled = true;
+    status.textContent = 'Loading the NES emulator…';
+    window.EJS_player = '#nes-demo';
+    window.EJS_gameUrl = new URL('roms/nestest.nes', location.href).href;
+    window.EJS_core = 'nes';
+    window.EJS_gameName = 'NES CPU test ROM';
+    window.EJS_pathtodata = 'https://cdn.emulatorjs.org/4.2.3/data/';
+    window.EJS_startOnLoaded = true;
+    window.EJS_onGameStart = () => { status.textContent = 'NES emulator is running.'; };
+    const loader = document.createElement('script');
+    loader.src = window.EJS_pathtodata + 'loader.js';
+    loader.addEventListener('error', () => {
+      status.textContent = 'The emulator loader could not be reached. You can still download the test ROM.';
+      start.disabled = false;
+      loader.remove();
+    });
+    document.head.append(loader);
+  });
+</script>
+</body>
+</html>

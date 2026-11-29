@@ -25,7 +25,7 @@ sed -e "s/__BUILD__/$HASH/g" -e "s/__ICON__/$ICONHASH/g" index.html > "$OUT/inde
 sed -e "s/__ICON__/$ICONHASH/g" manifest.webmanifest > "$OUT/manifest.webmanifest"
 sed -e "s/__BUILD__/$PLAYHASH/g" play.html > "$OUT/play.html"
 
-for f in privacy.html sam.html xbox-check.html selfhost.sh games.html published-games.js; do cp -f "$f" "$OUT/"; done
+for f in privacy.html sam.html xbox-check.html selfhost.sh games.html published-games.js nes-demo.html; do cp -f "$f" "$OUT/"; done
 for f in tracker-udp.js engine.js bridge-peer.js server.js dht.js bencode.js; do cp -f "src/$f" "$OUT/"; done
 for s in 192 512; do
   cp -f "dist/icon-$s.png" "$OUT/icon-$s.png"
