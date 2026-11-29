@@ -32,6 +32,7 @@ function gameCard(entry) {
     if (!href) continue;
     const link = document.createElement('a');
     link.href = href;
+    if (label === 'Download' && new URL(href).origin === location.origin) link.download = '';
     link.textContent = label;
     link.setAttribute('aria-label', label + ' ' + entry.title);
     card.append(link);
@@ -48,7 +49,13 @@ async function load() {
   if (!response.ok) throw new Error('Could not load the published catalog');
   const entries = await response.json();
   if (!Array.isArray(entries)) throw new Error('Expected a list of published games');
-  list.replaceChildren(...entries.slice(0, 500).map(gameCard).filter(Boolean));
+  const cards = [];
+  for (const entry of entries) {
+    const card = gameCard(entry);
+    if (card) cards.push(card);
+    if (cards.length === 500) break;
+  }
+  list.replaceChildren(...cards);
   status.textContent = list.children.length ? '' : 'No games have been published on this site yet.';
 }
 
