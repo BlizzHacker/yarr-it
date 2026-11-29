@@ -73,6 +73,7 @@ push "sw.min.js"           dist/sw.min.js
 push "manifest.webmanifest" dist/manifest.webmanifest
 push "privacy.html"       privacy.html
 push "games.html"         games.html
+push "nes-demo.html"      nes-demo.html
 push "published-games.js" published-games.js
 push "sam.html"           sam.html
 push "xbox-check.html"    xbox-check.html
