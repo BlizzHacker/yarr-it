@@ -45,3 +45,6 @@ once it has been read and this table updated.
 
 <!-- cinephage-watch: releases below -->
 - [x] v0.18.1 (2026-11-03) — baseline for this ledger
+- [ ] v0.18.2 (2026-11-26) -- https://github.com/Cinephage/Cinephage/releases/tag/v0.18.2
+- [ ] v0.18.3 (2026-12-05) -- https://github.com/Cinephage/Cinephage/releases/tag/v0.18.3
+- [ ] v0.18.4 (2026-12-05) -- https://github.com/Cinephage/Cinephage/releases/tag/v0.18.4
